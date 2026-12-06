@@ -140,6 +140,12 @@ body{transition:background .5s}
 .k31{border:6px solid #b8860b}
 .k31:before{content:"";position:absolute;left:25%;right:25%;top:-26px;height:22px;background:linear-gradient(90deg,#5a3412 0 3px,transparent 3px calc(100% - 3px),#5a3412 0)}
 .k31:after{content:"";position:absolute;left:10%;right:10%;top:-30px;height:6px;border-radius:3px;background:#5a3412}
+#pin{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50}
+#pin[hidden]{display:none}
+.pbox{background:var(--sky);color:var(--ink);padding:20px;border-radius:20px;text-align:center;width:min(300px,90vw)}
+.pbox input{font:inherit;font-size:1.8rem;letter-spacing:.4em;width:7ch;text-align:center;padding:6px;border-radius:12px;border:2px solid var(--accent);background:var(--card);color:var(--ink)}
+.pbox .buy{display:inline-flex;margin:4px;padding:8px 16px;border-radius:99px}
+#pm{min-height:1.4em;margin:8px 0}
 .note{position:absolute;top:-10px;left:60%;font-size:1.3rem;animation:up 1s forwards;pointer-events:none}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
 #shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;max-width:900px;margin:10px auto 16px;padding:0 12px}
@@ -157,6 +163,7 @@ p.hint{text-align:center;margin:8px 12px 20px}
 <div id="tracks" role="group" aria-label="Song"></div>
 <div id="skins" role="group" aria-label="Island skin"></div>
 <div id="sea"><div id="island" aria-label="Island"></div></div>
+<div id="pin" hidden><div class="pbox" role="dialog" aria-label="Enter code"><p>Enter the 4-digit code</p><input id="pc" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit code"><p id="pm"></p><button id="pg" class="buy">Unlock</button> <button id="px" class="buy">Cancel</button></div></div>
 <h2 class="sh">Monster shop</h2><div id="fl"><input id="q" type="search" placeholder="Search monsters" aria-label="Search monsters"><div id="chips"></div></div><div id="shop"></div><p id="none" class="hint" hidden>No monsters match. Try another category.</p>
 <p class="hint">Buy a monster, drag it where you like, and tap it to make it sing. To remove one, turn on Remove and tap it, or right-click it; you get half your coins back. Together they play one song: each monster has its own part.</p>
 <script>
@@ -315,6 +322,12 @@ if(s===0&&mons.length){island.classList.remove("pulse");void island.offsetWidth;
 step++;setTimeout(tick,T.ms*(1+(s%2?-sw:sw)))}
 tick();
 document.addEventListener("visibilitychange",function(){if(ctx&&ctx.state==="suspended")ctx.resume()});
+var ht=document.querySelector("h1"),tc=0,tl=0;ht.style.userSelect="none";ht.style.touchAction="manipulation";ht.onclick=function(){var n=Date.now();tc=n-tl<1500?tc+1:1;tl=n;if(tc>=7){tc=0;openPin()}};
+function openPin(){var p=document.getElementById("pin"),i=document.getElementById("pc");document.getElementById("pm").textContent="";i.value="";p.hidden=false;i.focus()}
+function closePin(){document.getElementById("pin").hidden=true}
+function tryPin(){var i=document.getElementById("pc");if(i.value==="1722"){coins=Infinity;render();closePin()}else{document.getElementById("pm").textContent="Wrong code. Try again.";i.value="";i.focus()}}
+document.getElementById("pg").onclick=tryPin;document.getElementById("px").onclick=closePin;
+document.getElementById("pc").onkeydown=function(e){if(e.key==="Enter")tryPin();if(e.key==="Escape")closePin()};
 var rb=document.getElementById("rm");rb.onclick=function(){rm=!rm;rb.setAttribute("aria-pressed",rm);rb.textContent="Remove: "+(rm?"on":"off");island.style.outline=rm?"4px dashed #e0554f":"none"};
 document.addEventListener("keydown",function(e){if(e.altKey&&e.shiftKey&&e.code==="KeyM"){coins=Infinity;render()}});
 render();
