@@ -156,6 +156,28 @@ body{transition:background .5s}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 p.hint{text-align:center;margin:8px 12px 20px}
 @media (prefers-reduced-motion:reduce){.note{animation:none;opacity:0}.body{transition:none}}
+body{-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);min-height:100dvh}
+button,#chips,#tracks,#skins{touch-action:manipulation}
+.m{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#q{font-size:16px}
+@media (max-width:640px){
+header{padding:8px 12px}
+h1{font-size:1.3rem}
+.coins{padding:5px 10px;font-size:.95rem}
+#rm{padding:5px 10px;font-size:.9rem}
+#tracks,#skins{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#tracks:before,#skins:before{flex:none}
+#tracks .tb,#skins .sk,.ch{flex:none;min-height:40px;white-space:nowrap}
+#sea{margin:0 6px;padding:10px;border-radius:22px}
+#island{height:clamp(340px,118vw,560px);border-width:9px}
+.m{scale:.82}
+#fl{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;background:var(--sky);margin-top:4px;padding:8px 12px}
+#chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
+#shop{grid-template-columns:repeat(2,1fr);gap:8px;max-height:none;overflow:visible}
+.buy{padding:8px;font-size:.88rem}
+.pv{transform:scale(.5);margin:-19px}
+p.hint{font-size:.9rem}
+}
 </style>
 </head>
 <body>
