@@ -247,7 +247,8 @@ h1{font-size:1.3rem}
 }
 
 /* ---- layout fixes ---- */
-html,body{overflow-x:hidden;max-width:100%}
+html,body{max-width:100%}
+@supports (overflow:clip){html,body{overflow-x:clip}}
 #app{grid-template-columns:minmax(0,1fr)}
 @media (min-width:1000px){#app{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr)}}
 #stage,#store,#deck,#fl,#sea,#shop{min-width:0;max-width:100%}
@@ -275,6 +276,18 @@ html,body{overflow-x:hidden;max-width:100%}
 #st{padding:6px 14px;border-radius:99px;font-weight:700}
 @media (max-width:820px),(pointer:coarse){.tools{gap:5px}#rm,#mu,#st{padding:5px 9px;font-size:.8rem}.coins{padding:5px 10px;font-size:.92rem}.coins:before{margin-right:5px}}
 @media (max-width:820px),(pointer:coarse){.tools{display:contents}.bar{justify-content:flex-start;row-gap:6px}.brand{order:0;flex:1}.coins{order:1}.bar:after{content:"";order:2;flex-basis:100%;height:0}#mu,#rm,#st{order:3}}
+#set .seg{display:flex;gap:6px}
+#set .seg .buy{margin:2px 0}
+#set .seg .buy[aria-pressed="true"]{background:var(--accent);color:#1d1d1d;border-color:transparent}
+@media (min-width:1000px){
+#app{grid-template-columns:minmax(0,1fr)!important}
+#stage{position:static!important}
+body.side #app{grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr)!important;align-items:start}
+body.side #stage{position:sticky!important;top:calc(env(safe-area-inset-top,0px) + var(--barh,58px) + 12px)}
+body.side #store{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--barh,58px) + 12px);max-height:calc(100dvh - var(--barh,58px) - 36px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+body.side #fl{position:sticky;top:-6px;z-index:5;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px;margin:0 0 10px;border-radius:16px;box-shadow:0 6px 14px #0001}
+body.side #shop{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -282,7 +295,7 @@ html,body{overflow-x:hidden;max-width:100%}
 <main id="app"><section id="stage"><div id="deck" class="panel"><div id="tracks" role="group" aria-label="Song"></div><div id="skins" role="group" aria-label="Island skin"></div></div>
 <div id="sea"><div id="island" aria-label="Island"></div></div>
 <div id="set" hidden><div class="pbox" role="dialog" aria-label="Settings"><h3 style="margin:0 0 8px">Settings</h3>
-<div id="s1"><button id="sinf" class="buy">Turn off infinite coins</button><button id="srs" class="buy danger">Reset progress</button><button id="sx" class="buy">Close</button></div>
+<div id="s1"><p style="margin:4px 0">Shop position</p><div class="seg"><button id="lb" class="buy" aria-pressed="true">Bottom</button><button id="ls" class="buy" aria-pressed="false">Side</button></div><button id="sinf" class="buy">Turn off infinite coins</button><button id="srs" class="buy danger">Reset progress</button><button id="sx" class="buy">Close</button></div>
 <div id="s2" hidden><p>Reset all progress? This deletes every monster and your coins and can't be undone.</p><button id="syes" class="buy danger">Yes, reset everything</button><button id="sno" class="buy">Cancel</button></div></div></div>
 <div id="pin" hidden><div class="pbox" role="dialog" aria-label="Enter code"><p>Enter the 4-digit code</p><input id="pc" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4-digit code"><p id="pm"></p><button id="pg" class="buy">Unlock</button> <button id="px" class="buy">Cancel</button></div></div>
 <p class="hint cap">Buy a monster, drag it where you like, and tap it to make it sing. To remove one, turn on Remove and tap it, or right-click it; you get half your coins back. Together they play one song, and each monster has its own part.</p></section><aside id="store" class="panel"><h2 class="sh">Monster shop</h2><div id="fl"><input id="q" type="search" placeholder="Search monsters" aria-label="Search monsters"><div id="chips"></div></div><div id="shop"></div><p id="none" class="hint" hidden>No monsters match. Try another category.</p></aside></main>
@@ -496,6 +509,10 @@ document.getElementById("syes").onclick=resetAll;
 document.getElementById("sinf").onclick=function(){coins=1000;render();save();openSet()};
 se.onclick=function(e){if(e.target===se)se.hidden=true};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")se.hidden=true});
+var lb=document.getElementById("lb"),ls=document.getElementById("ls");
+function setLay(v){document.body.classList.toggle("side",v==="side");lb.setAttribute("aria-pressed",v!=="side");ls.setAttribute("aria-pressed",v==="side");try{localStorage.setItem("musicals_layout",v)}catch(e){}}
+lb.onclick=function(){setLay("bottom")};ls.onclick=function(){setLay("side")};
+var sl="bottom";try{sl=localStorage.getItem("musicals_layout")||"bottom"}catch(e){}setLay(sl);
 var bar=document.querySelector(".bar");function sb(){document.documentElement.style.setProperty("--barh",bar.offsetHeight+"px")}sb();addEventListener("resize",sb);
 render();
 </script>
