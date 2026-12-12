@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="musicals: collect singing monsters and build your own song on a tiny island.">
+<meta name="theme-color" content="#bfe7f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
 <title>musicals</title>
 <style>
@@ -81,6 +86,8 @@ h1 small{font-size:.9rem;font-weight:500;opacity:.7;margin-left:6px}
 #tracks{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px 10px}
 #tracks .tb{padding:6px 14px;border-radius:99px}
 #tracks .tb[aria-pressed="true"]{border-color:var(--accent);font-weight:700}
+.k16:before{content:"";position:absolute;right:-10px;top:-6px;width:20px;height:60px;border:4px solid #c98a4b;border-left:0;border-radius:0 50% 50% 0}
+.k16:after{content:"";position:absolute;right:2px;top:2px;width:3px;height:52px;background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 4px)}
 .k17{border-radius:12%;box-shadow:inset 0 0 0 4px #0002,inset 0 -10px 0 #0002}
 .k17:before{content:"";position:absolute;left:12%;right:12%;top:-8px;height:8px;background:#7a4a24;border-radius:3px}
 .k18 .mouth{width:30px;height:20px;margin-left:-15px;border-radius:50%}
@@ -389,7 +396,7 @@ o.connect(g);g.connect(cb||out);g.connect(cd||dly);o.start(t);o.stop(t+.3)}catch
 function boom(f){if(!ctx)return;try{var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
 o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.6);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);
 o.connect(g);g.connect(cb||out);o.start(t);o.stop(t+.75)}catch(e){}}
-function voice(t,s,bar){var c=CH[bar],i=TYPES[t].steps.indexOf(s),f;cb=BUS[t][0];cd=BUS[t][1];var B=cb,D=cd;
+function voice(t,s,bar){var c=CH[bar],i=TYPES[t].steps.indexOf(s),f,bb=BUS[t]||[];cb=bb[0]||null;cd=bb[1]||null;var B=cb,D=cd;
 switch(t){
 case 0:f=hz(c[[0,1,2,1][i]]+12);tone(f,"sine",.16,.9);tone(f*2.76,"sine",.06,.4);tone(f*5.4,"sine",.025,.2);break;
 case 1:tone(hz(c[0]-12+(s===3?7:0)),"triangle",.36,.5);break;
@@ -434,12 +441,12 @@ case 39:f=hz(MEL[bar][i%4]-12);tone(f,"square",.08,.5,.02);tone(f*1.008,"square"
 case 40:f=hz(c[i%3]+12);zap(f,"sine",.25,.45,1.05);tone(f*2.01,"triangle",.12,.35);break;
 case 41:zap(220,"sine",.4,.12,2.6);hiss(.14,.04,3000);break;
 default:f=hz(MEL[bar][i%3]-24);padf(f,.16,1.2,.15,1100);padf(f*1.004,.12,1.2,.15,1100)}}
-function sing(m,s,bar){var T=TYPES[m.t],e=m.el;voice(m.t,s,bar);m.f=!m.f;e.classList.remove("sing","sing2");e.classList.add(m.f?"sing":"sing2");
+function sing(m,s,bar){var T=TYPES[m.t],e=m.el;if(vc++<28){try{voice(m.t,s,bar)}catch(x){}}m.f=!m.f;e.classList.remove("sing","sing2");e.classList.add(m.f?"sing":"sing2");
 if(mons.length<16){var n=document.createElement("span");n.className="note";n.textContent="♪";e.appendChild(n);setTimeout(function(){n.remove()},900)}
 clearTimeout(m.tm);m.tm=setTimeout(function(){e.classList.remove("sing","sing2")},280);
 coins+=T.earn;render()}
 var rm=false;
-function del(m){m.el.remove();mons=mons.filter(function(x){return x!==m});if(coins!==Infinity)coins+=Math.floor(TYPES[m.t].cost/2);render()}
+function del(m){clearTimeout(m.tm);m.el.remove();mons=mons.filter(function(x){return x!==m});if(coins!==Infinity)coins+=Math.floor(TYPES[m.t].cost/2);render()}
 function tap(m){if(rm){del(m);return}audio();var st=TYPES[m.t].steps;sing(m,st[Math.floor(Math.random()*st.length)],Math.floor(step/8)%4)}
 function place(T){var W=island.clientWidth,H=island.clientHeight,r=36*(T.size||1)+6,best={x:50,y:52},bd=-1e9;
 for(var k=0;k<120;k++){var a=Math.random()*6.283,q=Math.sqrt(Math.random())*.9,x=50+Math.cos(a)*q*36,y=52+Math.sin(a)*q*32,d=1e9;
@@ -464,7 +471,7 @@ el.onclick=function(e){if(e.detail===0)tap(m)};
 el.oncontextmenu=function(e){e.preventDefault();if(m.pt==="mouse")del(m)};
 el.style.animationDelay=-(Math.random()*2.4)+"s";island.appendChild(el);mons.push(m);render()}
 var rq=false;function render(){if(rq)return;rq=true;requestAnimationFrame(function(){rq=false;draw()})}
-function draw(){cEl.textContent=coins===Infinity?"\u221e":coins;var cn={};mons.forEach(function(m){cn[m.t]=(cn[m.t]||0)+1});[].forEach.call(shop.children,function(b,i){b.disabled=coins<TYPES[i].cost;b.hidden=!((fc==="All"||CAT[i]===fc)&&(!fa||coins>=TYPES[i].cost)&&TYPES[i].n.toLowerCase().indexOf(fq)>=0);var k=cn[i]||0;b.querySelector(".cnt").textContent=k?"×"+k:""});var nn=document.getElementById("n");if(nn)nn.textContent=mons.length+(mons.length===1?" monster":" monsters");var ne=document.getElementById("none");if(ne)ne.hidden=[].some.call(shop.children,function(b){return !b.hidden})}
+function draw(){cEl.textContent=coins===Infinity?"\u221e":coins.toLocaleString();var cn={};mons.forEach(function(m){cn[m.t]=(cn[m.t]||0)+1});[].forEach.call(shop.children,function(b,i){b.disabled=coins<TYPES[i].cost;b.hidden=!((fc==="All"||CAT[i]===fc)&&(!fa||coins>=TYPES[i].cost)&&TYPES[i].n.toLowerCase().indexOf(fq)>=0);var k=cn[i]||0;b.querySelector(".cnt").textContent=k?"×"+k:""});var nn=document.getElementById("n");if(nn)nn.textContent=mons.length+(mons.length===1?" monster":" monsters");var ne=document.getElementById("none");if(ne)ne.hidden=[].some.call(shop.children,function(b){return !b.hidden})}
 var fc="All",fa=false,fq="",chips=document.getElementById("chips");
 ["All","Melody","Harmony","Bass","Drums","Sparkle","Can afford"].forEach(function(n){var b=document.createElement("button");b.className="buy ch";b.textContent=n;b.setAttribute("aria-pressed",n==="All");b.onclick=function(){if(n==="Can afford"){fa=!fa;b.setAttribute("aria-pressed",fa)}else{fc=n;[].forEach.call(chips.children,function(x){if(x.textContent!=="Can afford")x.setAttribute("aria-pressed",x===b)})}render()};chips.appendChild(b)});
 document.getElementById("q").oninput=function(){fq=this.value.toLowerCase().trim();render()};
@@ -480,12 +487,14 @@ var skn=document.getElementById("skins");
 function setSkin(i){skI=i;if(i)document.body.setAttribute("data-skin",SK[i].id);else document.body.removeAttribute("data-skin");[].slice.call(island.querySelectorAll(".dc")).forEach(function(e){e.remove()});SK[i].d.split(" ").forEach(function(g,k){var e=document.createElement("span");e.className="dc";e.textContent=g;e.style.left=["22%","78%","76%"][k];e.style.top=["22%","22%","80%"][k];island.insertBefore(e,island.firstChild)});[].forEach.call(skn.children,function(b,j){b.setAttribute("aria-pressed",j===i)})}
 SK.forEach(function(S,i){var b=document.createElement("button");b.className="buy sk";b.innerHTML='<i class="sw" style="background:'+S.c+'"></i>'+S.n;b.onclick=function(){setSkin(i)};skn.appendChild(b)});
 setSkin(0);
-function tick(){var T=TR[tk],s=step%8,bar=Math.floor(step/8)%4,o=T.off||[0],sw=T.sw||0;
+var vc=0;
+function tick(){var T=TR[tk],s=step%8,bar=Math.floor(step/8)%4,o=T.off||[0],sw=T.sw||0;vc=0;try{
 mons.forEach(function(m){var s2=(s-o[m.t%o.length]+8)%8;if(TYPES[m.t].steps.indexOf(s2)>=0&&(CAT[m.t]==="Drums"||CAT[m.t]==="Bass"||Math.random()<(T.dens||1)))sing(m,s2,bar)});
 if(s===0&&mons.length){island.classList.remove("pulse");void island.offsetWidth;island.classList.add("pulse")}
-step++;setTimeout(tick,T.ms*(1+(s%2?-sw:sw)))}
+}catch(e){}step++;setTimeout(tick,T.ms*(1+(s%2?-sw:sw)))}
 tick();
-document.addEventListener("visibilitychange",function(){if(ctx&&ctx.state==="suspended")ctx.resume()});
+document.addEventListener("visibilitychange",function(){if(ctx&&(ctx.state==="suspended"||ctx.state==="interrupted"))ctx.resume()});
+["pointerdown","keydown","touchend"].forEach(function(n){document.addEventListener(n,function f(){audio();if(ctx)document.removeEventListener(n,f,true)},true)});
 var ht=document.querySelector("h1"),tc=0,tl=0;ht.style.userSelect="none";ht.style.touchAction="manipulation";ht.onclick=function(){var n=Date.now();tc=n-tl<1500?tc+1:1;tl=n;if(tc>=7){tc=0;openPin()}};
 function openPin(){var p=document.getElementById("pin"),i=document.getElementById("pc");document.getElementById("pm").textContent="";i.value="";p.hidden=false;i.focus()}
 function closePin(){document.getElementById("pin").hidden=true}
@@ -494,10 +503,11 @@ document.getElementById("pg").onclick=tryPin;document.getElementById("px").oncli
 document.getElementById("pc").onkeydown=function(e){if(e.key==="Enter")tryPin();if(e.key==="Escape")closePin()};
 var rb=document.getElementById("rm");rb.onclick=function(){rm=!rm;rb.setAttribute("aria-pressed",rm);rb.textContent="Remove: "+(rm?"on":"off");island.style.outline=rm?"4px dashed #e0554f":"none"};
 document.addEventListener("keydown",function(e){if(e.altKey&&e.shiftKey&&e.code==="KeyM"){coins=Infinity;render()}});
-var mu=document.getElementById("mu");mu.onclick=function(){muted=!muted;mu.textContent="Sound: "+(muted?"off":"on");mu.setAttribute("aria-pressed",muted);if(out)out.gain.value=muted?0:3.2};
+var mu=document.getElementById("mu");mu.onclick=function(){muted=!muted;mu.textContent="Sound: "+(muted?"off":"on");mu.setAttribute("aria-pressed",muted);if(out)out.gain.value=muted?0:3.2;try{localStorage.setItem("musicals_muted",muted?"1":"0")}catch(e){}};
+try{if(localStorage.getItem("musicals_muted")==="1")mu.onclick()}catch(e){}
 function save(){try{localStorage.setItem("musicals1",JSON.stringify({c:coins===Infinity?"inf":coins,m:mons.map(function(m){return{t:m.t,x:m.x,y:m.y}}),tk:tk,sk:skI}))}catch(e){}}
-try{var sv=JSON.parse(localStorage.getItem("musicals1")||"null");if(sv){coins=sv.c==="inf"?Infinity:(typeof sv.c==="number"?sv.c:30);(sv.m||[]).forEach(function(q){if(TYPES[q.t])add(q.t,{x:q.x,y:q.y})});setTrack(sv.tk||0);setSkin(sv.sk||0)}}catch(e){}
-setInterval(save,3000);document.addEventListener("visibilitychange",save);
+try{var sv=JSON.parse(localStorage.getItem("musicals1")||"null");if(sv){coins=sv.c==="inf"?Infinity:(typeof sv.c==="number"?sv.c:30);(sv.m||[]).forEach(function(q){if(TYPES[q.t])add(q.t,{x:q.x,y:q.y})});setTrack(TR[sv.tk]?sv.tk:0);setSkin(SK[sv.sk]?sv.sk:0)}}catch(e){}
+setInterval(save,3000);document.addEventListener("visibilitychange",save);addEventListener("pagehide",save);
 var se=document.getElementById("set");
 function openSet(){document.getElementById("s1").hidden=false;document.getElementById("s2").hidden=true;document.getElementById("sinf").hidden=coins!==Infinity;se.hidden=false}
 function resetAll(){mons.forEach(function(m){m.el.remove()});mons=[];coins=30;step=0;rm=false;rb.setAttribute("aria-pressed",false);rb.textContent="Remove: off";island.style.outline="none";setTrack(0);setSkin(0);try{localStorage.removeItem("musicals1")}catch(e){}render();se.hidden=true}
